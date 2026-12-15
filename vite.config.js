@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+// Runs the Vercel function during `npm run dev`.
 const localApi = () => ({
     name: 'local-api',
     configureServer(server) {
