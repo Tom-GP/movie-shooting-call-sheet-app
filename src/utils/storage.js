@@ -1,3 +1,5 @@
+import { upsertScene } from './sceneUtils.js'
+
 export const STORAGE_KEY = 'callsheet-data'
 
 export const emptyCallSheet = () => ({ date: '', location: '', generalCallTime: '', scenes: [], cast: [] })
@@ -15,7 +17,7 @@ export function loadCallSheet() {
             date: text(saved?.date),
             location: text(saved?.location),
             generalCallTime: text(saved?.generalCallTime),
-            scenes: list(saved?.scenes, ['sceneNumber', 'description', 'time']),
+            scenes: list(saved?.scenes, ['sceneNumber', 'description', 'time']).reduce(upsertScene, []),
             cast: list(saved?.cast, ['name', 'character', 'callTime']),
         }
     } catch {

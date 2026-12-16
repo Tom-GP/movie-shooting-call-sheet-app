@@ -6,6 +6,7 @@ import CastManager from './components/CastManager.jsx'
 import CallSheetPreview from './components/CallSheetPreview.jsx'
 import { emptyCallSheet, loadCallSheet, saveCallSheet } from './utils/storage.js'
 import { sortCast, sortScenes } from './utils/sortUtils.js'
+import { upsertScene } from './utils/sceneUtils.js'
 
 export default function App() {
     const [callSheet, setCallSheet] = useState(loadCallSheet)
@@ -14,7 +15,11 @@ export default function App() {
     useEffect(() => saveCallSheet(callSheet), [callSheet])
 
     const updateDetail = (field, value) => setCallSheet((prev) => ({ ...prev, [field]: value }))
-    const addItem = (key, item) => setCallSheet((prev) => ({ ...prev, [key]: [...prev[key], item] }))
+    const addItem = (key, item) =>
+        setCallSheet((prev) => ({
+            ...prev,
+            [key]: key === 'scenes' ? upsertScene(prev.scenes, item) : [...prev[key], item],
+        }))
     const updateItem = (key, id, changes) =>
         setCallSheet((prev) => ({ ...prev, [key]: prev[key].map((i) => (i.id === id ? { ...i, ...changes } : i)) }))
     const deleteItem = (key, id) => setCallSheet((prev) => ({ ...prev, [key]: prev[key].filter((i) => i.id !== id) }))

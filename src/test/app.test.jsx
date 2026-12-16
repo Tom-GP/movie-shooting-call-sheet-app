@@ -38,6 +38,18 @@ describe('call sheet', () => {
         await user.click(screen.getByRole('button', { name: 'Add Scene' }))
         expect(screen.getAllByRole('alert')).toHaveLength(3)
     })
+    it('updates an existing scene when adding the same scene number', async () => {
+        const { user } = setup()
+        await fill(user, { 'Scene number': '4', 'Scene time': '11:19', 'Short description': 'dsjhd k' })
+        await user.click(screen.getByRole('button', { name: 'Add Scene' }))
+
+        await fill(user, { 'Scene number': ' 4 ', 'Scene time': '13:56', 'Short description': 'airport' })
+        await user.click(screen.getByRole('button', { name: 'Add Scene' }))
+
+        expect(preview().getAllByText('Scene 4')).toHaveLength(1)
+        expect(preview().queryByText('dsjhd k')).not.toBeInTheDocument()
+        expect(preview().getByText('airport')).toBeInTheDocument()
+    })
     it('restores saved data', () => {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ location: 'Munnar' }))
         setup()
