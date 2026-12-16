@@ -43,6 +43,24 @@ describe('Gemini assistant', () => {
         expect(await screen.findByText('Time is missing')).toBeInTheDocument()
         expect(await confirmButton()).toBeDisabled()
     })
+    it('lets the user edit parsed scene fields before confirming', async () => {
+        const { user, onAdd } = await parse(reply(good))
+        const sceneInput = await screen.findByLabelText('Scene number for item 1')
+        const descInput = screen.getByLabelText('Description for item 1')
+        const timeInput = screen.getByLabelText('Time for item 1')
+
+        await user.clear(sceneInput)
+        await user.type(sceneInput, ' 12A ')
+        await user.clear(descInput)
+        await user.type(descInput, 'Rooftop chase')
+        await user.clear(timeInput)
+        await user.type(timeInput, '19:45')
+
+        await user.click(await confirmButton())
+        expect(onAdd).toHaveBeenCalledWith(
+            expect.objectContaining({ sceneNumber: '12A', description: 'Rooftop chase', time: '19:45' }),
+        )
+    })
     it.each([
         ['invalid response', reply({ nope: true }), 'invalid response'],
         ['quota error', reply({ error: 'Free quota exhausted' }, false), 'quota exhausted'],

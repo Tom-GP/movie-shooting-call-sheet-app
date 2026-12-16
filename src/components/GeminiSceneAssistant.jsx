@@ -4,7 +4,7 @@ import { parseScenes } from '../utils/parseScenes.js'
 import { createId } from '../utils/id.js'
 import { findDuplicateScenes } from '../utils/aiUtils.js'
 
-const complete = (s) => s.sceneNumber && s.description && s.time
+const complete = (s) => s.sceneNumber.trim() && s.description.trim() && s.time
 const secondary = 'rounded-lg border border-slate-300 px-4 py-2 font-semibold'
 
 export default function GeminiSceneAssistant({ onAdd, scenes = [] }) {
@@ -42,13 +42,25 @@ export default function GeminiSceneAssistant({ onAdd, scenes = [] }) {
         if (!controller.signal.aborted) setLoading(false)
     }
 
-    const setTime = (index, time) =>
-        setResult((prev) => ({ ...prev, scenes: prev.scenes.map((s, i) => (i === index ? { ...s, time } : s)) }))
+    const updateScene = (index, field, value) =>
+        setResult((prev) => ({
+            ...prev,
+            scenes: prev.scenes.map((s, i) => (i === index ? { ...s, [field]: value } : s)),
+        }))
 
     const confirm = () => {
         if (added.current) return
         added.current = true
-        result.scenes.filter(complete).forEach((scene) => onAdd({ id: createId(), ...scene }))
+        result.scenes
+            .filter(complete)
+            .forEach((scene) =>
+                onAdd({
+                    id: createId(),
+                    ...scene,
+                    sceneNumber: scene.sceneNumber.trim(),
+                    description: scene.description.trim(),
+                }),
+            )
         setResult(null)
         setText('')
     }
@@ -85,11 +97,30 @@ export default function GeminiSceneAssistant({ onAdd, scenes = [] }) {
                     {result.scenes.length === 0 && <p className="text-sm">No scenes were found.</p>}
                     <ul className="divide-y divide-slate-200">
                         {result.scenes.map((s, i) => (
-                            <li key={i} className="flex flex-wrap items-center gap-2 py-2">
-                                <span className="min-w-0 flex-1 break-words">
-                                    <strong>Scene {s.sceneNumber || '?'}</strong> {s.description || '(no description)'}
-                                </span>
-                                <input type="time" aria-label={`Time for item ${i + 1}`} className="input !w-36" value={s.time} onChange={(e) => setTime(i, e.target.value)} />
+                            <li key={i} className="grid gap-2 py-3 sm:grid-cols-[6rem_1fr_9rem] sm:items-center">
+                                <input
+                                    type="text"
+                                    aria-label={`Scene number for item ${i + 1}`}
+                                    placeholder="Scene #"
+                                    className="input"
+                                    value={s.sceneNumber}
+                                    onChange={(e) => updateScene(i, 'sceneNumber', e.target.value)}
+                                />
+                                <input
+                                    type="text"
+                                    aria-label={`Description for item ${i + 1}`}
+                                    placeholder="Description"
+                                    className="input"
+                                    value={s.description}
+                                    onChange={(e) => updateScene(i, 'description', e.target.value)}
+                                />
+                                <input
+                                    type="time"
+                                    aria-label={`Time for item ${i + 1}`}
+                                    className="input"
+                                    value={s.time}
+                                    onChange={(e) => updateScene(i, 'time', e.target.value)}
+                                />
                             </li>
                         ))}
                     </ul>
