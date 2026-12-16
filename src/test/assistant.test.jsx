@@ -12,7 +12,7 @@ async function parse(fetchMock, text = 'Scene 1') {
     const user = userEvent.setup()
     render(<GeminiSceneAssistant onAdd={onAdd} />)
     if (text) await user.type(screen.getByLabelText('Paste your scene list'), text)
-    await user.click(screen.getByRole('button', { name: 'Parse with Gemini' }))
+    await user.click(screen.getByRole('button', { name: 'Parse' }))
     return { user, onAdd }
 }
 const confirmButton = () => screen.findByRole('button', { name: 'Confirm and Add Scenes' })

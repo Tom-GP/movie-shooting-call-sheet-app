@@ -65,7 +65,7 @@ export default function GeminiSceneAssistant({ onAdd, scenes = [] }) {
             <textarea id="ai-text" rows="4" maxLength={5000} className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Scene 1 - Opening scene at the office - 08:30" />
             <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" className="btn disabled:opacity-50" onClick={parse} disabled={loading}>
-                    {loading ? 'Parsing…' : 'Parse with Gemini'}
+                    {loading ? 'Parsing…' : 'Parse'}
                 </button>
                 {(loading || result) && <button type="button" className={secondary} onClick={cancel}>Cancel</button>}
             </div>

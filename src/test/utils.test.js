@@ -27,8 +27,7 @@ describe('storage', () => {
     })
 })
 
-// Change describe.skip to describe after implementing formatTime().
-describe.skip('formatTime (manual task)', () => {
+describe('formatTime (manual task)', () => {
     it.each([['08:00', '8:00 AM'], ['12:00', '12:00 PM'], ['14:30', '2:30 PM'], ['00:15', '12:15 AM'], ['23:59', '11:59 PM']])(
         '%s becomes %s',
         (input, expected) => expect(formatTime(input)).toBe(expected),
